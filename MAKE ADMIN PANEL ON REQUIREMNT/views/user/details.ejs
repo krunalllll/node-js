@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation Section -->
+    <header class="header-nav">
+        <div class="nav-container">
+            <a class="nav-logo" href="/products">
+                <span>E-Shop</span>Panel
+            </a>
+            <ul class="nav-links">
+                <li><a class="nav-link" href="/products">Products</a></li>
+            </ul>
+            <div class="nav-user-info">
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <span>Namaste, <strong><%= user.name %></strong>
+                        <span class="user-badge <%= user.role %>"><%= user.role %></span>
+                    </span>
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="btn btn-primary btn-sm">Admin Panel</a>
+                    <% } %>
+                    <a href="/logout" class="btn btn-secondary btn-sm">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login" class="nav-link">Login</a>
+                    <a href="/auth/signup" class="btn btn-primary btn-sm">Sign Up</a>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-wrapper">
+        
+        <!-- Breadcrumbs index locator -->
+        <div style="font-size: 0.9rem; color: var(--grey); margin-bottom: 1.5rem; font-weight: 500;">
+            <a href="/products" style="color: var(--primary); text-decoration: none;">Shop</a> &nbsp;/&nbsp; 
+            <a href="/products?category=<%= product.category %>" style="color: var(--primary); text-decoration: none;"><%= product.category %></a> &nbsp;/&nbsp; 
+            <span><%= product.title %></span>
+        </div>
+
+        <!-- Product details box (Required: Product Details showing all info) -->
+        <div class="product-details-container">
+            <!-- Left Side: Cover Image -->
+            <div class="details-image-box">
+                <img src="/uploads/<%= product.image %>" alt="<%= product.title %>" class="details-image">
+            </div>
+
+            <!-- Right Side: Details Content -->
+            <div class="details-content">
+                <span class="details-category"><%= product.category %></span>
+                <h1 class="details-title"><%= product.title %></h1>
+                
+                <div class="details-rating">
+                    ★ <%= product.rating.toFixed(1) %> / 5.0
+                </div>
+
+                <!-- Fabric Spec block -->
+                <div class="details-fabric">
+                    Fabric Material: <strong><%= product.fabric %></strong>
+                </div>
+
+                <h4 class="details-desc-title">Product Description</h4>
+                <p class="details-desc"><%= product.description %></p>
+
+                <!-- Actions -->
+                <div class="details-actions">
+                    <a href="/products" class="btn btn-outline" style="flex-grow: 1;">
+                        Back to Shop
+                    </a>
+                    <% if (typeof user !== 'undefined' && user && user.role === 'admin') { %>
+                        <a href="/admin/products/edit/<%= product._id %>" class="btn btn-primary" style="flex-grow: 1;">
+                            Edit Product
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="site-footer">
+        <p>&copy; 2026 E-Shop Panel. All Rights Reserved.</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">Normal CSS Styled E-commerce Engine</p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

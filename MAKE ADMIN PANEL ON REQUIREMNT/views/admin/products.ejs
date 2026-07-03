@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation Section -->
+    <header class="header-nav">
+        <div class="nav-container">
+            <a class="nav-logo" href="/products">
+                <span>E-Shop</span>Panel
+            </a>
+            <ul class="nav-links">
+                <li><a class="nav-link" href="/products">Products</a></li>
+            </ul>
+            <div class="nav-user-info">
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <span>Namaste, <strong><%= user.name %></strong>
+                        <span class="user-badge <%= user.role %>"><%= user.role %></span>
+                    </span>
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="btn btn-primary btn-sm">Admin Panel</a>
+                    <% } %>
+                    <a href="/logout" class="btn btn-secondary btn-sm">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login" class="nav-link">Login</a>
+                    <a href="/auth/signup" class="btn btn-primary btn-sm">Sign Up</a>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-wrapper">
+        
+        <!-- Custom session flash message alerts -->
+        <% if (typeof flash !== 'undefined' && flash) { %>
+            <% if (flash.success) { %>
+                <div class="custom-alert success">
+                    <span><%= flash.success %></span>
+                    <button class="alert-close">&times;</button>
+                </div>
+            <% } %>
+            <% if (flash.error) { %>
+                <div class="custom-alert error">
+                    <span><%= flash.error %></span>
+                    <button class="alert-close">&times;</button>
+                </div>
+            <% } %>
+        <% } %>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 2rem; font-weight: 800;">Manage Products</h1>
+                <p style="color: var(--grey); margin-top: 0.25rem;">Products data table list with edit and delete capabilities.</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="/admin/dashboard" class="btn btn-outline">Dashboard</a>
+                <a href="/admin/products/add" class="btn btn-primary">Add Product</a>
+            </div>
+        </div>
+
+        <!-- Product Table (Required: Columns -> Image, Title, Category, Rating, Fabric, Actions) -->
+        <div class="table-wrapper">
+            <% if (products && products.length > 0) { %>
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Image</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Rating</th>
+                            <th>Fabric</th>
+                            <th style="text-align: center; width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% products.forEach(function(product) { %>
+                            <tr>
+                                <!-- Image Column -->
+                                <td>
+                                    <img src="/uploads/<%= product.image %>" alt="<%= product.title %>" class="table-img">
+                                </td>
+                                <!-- Title Description Column -->
+                                <td>
+                                    <strong style="color: var(--dark); font-size: 1rem;"><%= product.title %></strong>
+                                    <div style="color: var(--grey); font-size: 0.85rem; margin-top: 0.25rem; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                        <%= product.description %>
+                                    </div>
+                                </td>
+                                <!-- Category Column -->
+                                <td>
+                                    <span style="font-size: 0.85rem; background-color: var(--light); padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid var(--border); font-weight: 500;">
+                                        <%= product.category %>
+                                    </span>
+                                </td>
+                                <!-- Rating Column -->
+                                <td>
+                                    <span class="card-rating" style="margin-bottom: 0;">
+                                        ★ <%= product.rating.toFixed(1) %>
+                                    </span>
+                                </td>
+                                <!-- Fabric Column -->
+                                <td>
+                                    <span style="color: var(--grey); font-weight: 500;"><%= product.fabric %></span>
+                                </td>
+                                <!-- Actions Column (Edit, Delete) -->
+                                <td>
+                                    <div style="display: flex; justify-content: center; gap: 0.5rem;">
+                                        <!-- Edit button -->
+                                        <a href="/admin/products/edit/<%= product._id %>" class="btn btn-outline btn-sm" title="Edit Product">
+                                            Edit
+                                        </a>
+                                        <!-- Delete button triggers custom overlay modal (Required: Modal for Delete Confirmation) -->
+                                        <button class="btn btn-danger btn-sm delete-trigger-btn" 
+                                                data-delete-url="/admin/products/delete/<%= product._id %>"
+                                                title="Delete Product">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <div style="text-align: center; padding: 3rem 1.5rem;">
+                    <p style="color: var(--grey); font-size: 1.1rem; margin-bottom: 1.5rem;">Database me koi products nahi mile!</p>
+                    <a href="/admin/products/add" class="btn btn-primary">Add Product</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- Custom CSS Modal Overlay for Delete Confirmation (Required: Modal for Delete Confirmation) -->
+    <div class="custom-modal-overlay" id="deleteConfirmModal">
+        <div class="custom-modal-card">
+            <div class="modal-header-icon">⚠️</div>
+            <h4 class="modal-title">Delete Confirmation</h4>
+            <p class="modal-text">Kya aap sach me is product ko permanent delete karna chahte hain? Image file bhi disk se delete ho jayegi.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" id="cancelDeleteBtn">Cancel</button>
+                <a href="#" class="btn btn-danger btn-sm" id="confirmDeleteBtn">Confirm Delete</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="site-footer">
+        <p>&copy; 2026 E-Shop Panel. All Rights Reserved.</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">Normal CSS Styled E-commerce Engine</p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

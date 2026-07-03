@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation Section -->
+    <header class="header-nav">
+        <div class="nav-container">
+            <a class="nav-logo" href="/products">
+                <span>E-Shop</span>Panel
+            </a>
+            <ul class="nav-links">
+                <li><a class="nav-link" href="/products">Products</a></li>
+            </ul>
+            <div class="nav-user-info">
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <span>Namaste, <strong><%= user.name %></strong>
+                        <span class="user-badge <%= user.role %>"><%= user.role %></span>
+                    </span>
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="btn btn-primary btn-sm">Admin Panel</a>
+                    <% } %>
+                    <a href="/logout" class="btn btn-secondary btn-sm">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login" class="nav-link">Login</a>
+                    <a href="/auth/signup" class="btn btn-primary btn-sm">Sign Up</a>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-wrapper" style="text-align: center; display: flex; align-items: center; justify-content: center;">
+        <div style="padding: 4rem 2rem; max-width: 500px;">
+            <h1 style="font-size: 6rem; font-weight: 900; color: var(--primary); line-height: 1;">404</h1>
+            <h2 style="font-size: 2rem; font-weight: 700; margin: 1.5rem 0 1rem; color: var(--dark);">Page Not Found</h2>
+            <p style="color: var(--grey); margin-bottom: 2.5rem; line-height: 1.6;">Oops! Jis page ko aap access karna chahte hain woh exist nahi karta ya move kar diya gaya hai.</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="/products" class="btn btn-primary">Go to Shop</a>
+                <button onclick="history.back()" class="btn btn-outline">Go Back</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="site-footer">
+        <p>&copy; 2026 E-Shop Panel. All Rights Reserved.</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">Normal CSS Styled E-commerce Engine</p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

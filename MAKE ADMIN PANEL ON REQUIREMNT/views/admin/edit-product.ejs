@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation Section -->
+    <header class="header-nav">
+        <div class="nav-container">
+            <a class="nav-logo" href="/products">
+                <span>E-Shop</span>Panel
+            </a>
+            <ul class="nav-links">
+                <li><a class="nav-link" href="/products">Products</a></li>
+            </ul>
+            <div class="nav-user-info">
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <span>Namaste, <strong><%= user.name %></strong>
+                        <span class="user-badge <%= user.role %>"><%= user.role %></span>
+                    </span>
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="btn btn-primary btn-sm">Admin Panel</a>
+                    <% } %>
+                    <a href="/logout" class="btn btn-secondary btn-sm">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login" class="nav-link">Login</a>
+                    <a href="/auth/signup" class="btn btn-primary btn-sm">Sign Up</a>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-wrapper">
+        <div class="form-card" style="max-width: 650px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--light); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <h2 style="font-weight: 800; font-size: 1.5rem;">Edit Product</h2>
+                <a href="/admin/products" class="btn btn-outline btn-sm">Cancel</a>
+            </div>
+
+            <!-- Server side validation error messages -->
+            <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+                <div class="custom-alert error" style="margin-bottom: 1.5rem;">
+                    <ul style="list-style-position: inside; font-size: 0.9rem;">
+                        <% errors.forEach(function(error) { %>
+                            <li><%= error %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <!-- Edit Product Form (enctype multipart/form-data for image updates) -->
+            <form action="/admin/products/edit/<%= product._id %>" method="POST" enctype="multipart/form-data">
+                
+                <div class="form-group">
+                    <label for="title" class="form-label">Product Title <span style="color: var(--error);">*</span></label>
+                    <input type="text" class="form-control" id="title" name="title" 
+                           value="<%= product.title %>" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="category" class="form-label">Category <span style="color: var(--error);">*</span></label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="" disabled>Select Category</option>
+                            <option value="Men" <%= product.category === 'Men' ? 'selected' : '' %>>Men's Wear</option>
+                            <option value="Women" <%= product.category === 'Women' ? 'selected' : '' %>>Women's Wear</option>
+                            <option value="Kids" <%= product.category === 'Kids' ? 'selected' : '' %>>Kids Fashion</option>
+                            <option value="Accessories" <%= product.category === 'Accessories' ? 'selected' : '' %>>Accessories</option>
+                            <option value="Footwear" <%= product.category === 'Footwear' ? 'selected' : '' %>>Footwear</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fabric" class="form-label">Fabric</label>
+                        <input type="text" class="form-control" id="fabric" name="fabric" 
+                               value="<%= product.fabric %>">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="rating" class="form-label">Rating (0.0 - 5.0)</label>
+                        <input type="number" step="0.1" min="0" max="5" class="form-control" id="rating" name="rating" 
+                               value="<%= product.rating %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imageInput" class="form-label">Update Product Image (Optional)</label>
+                        <input type="file" class="form-control" id="imageInput" name="image" accept="image/*">
+                    </div>
+                </div>
+
+                <!-- Product image previewing block -->
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" style="display: block;">Current vs. New Image</label>
+                    <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <span style="font-size: 0.85rem; color: var(--grey); display: block; margin-bottom: 0.25rem;">Current Image:</span>
+                            <div class="upload-preview-box" style="margin-top: 0;">
+                                <img src="/uploads/<%= product.image %>" alt="Current Product Image">
+                            </div>
+                        </div>
+                        <div style="font-size: 1.5rem; color: var(--grey);">&#8594;</div>
+                        <div>
+                            <span style="font-size: 0.85rem; color: var(--grey); display: block; margin-bottom: 0.25rem;">New Upload Preview:</span>
+                            <div class="upload-preview-box" style="margin-top: 0;">
+                                <img id="imagePreview" src="#" alt="Upload Preview" style="display: none;">
+                                <span id="previewPlaceholder" style="font-size: 0.8rem; color: var(--grey);">No New Upload</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="form-label">Description <span style="color: var(--error);">*</span></label>
+                    <textarea class="form-control form-textarea" id="description" name="description" required><%= product.description %></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 2rem; border-top: 1px solid var(--light); padding-top: 1.25rem;">
+                    <a href="/admin/products" class="btn btn-outline btn-sm">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="site-footer">
+        <p>&copy; 2026 E-Shop Panel. All Rights Reserved.</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">Normal CSS Styled E-commerce Engine</p>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>
